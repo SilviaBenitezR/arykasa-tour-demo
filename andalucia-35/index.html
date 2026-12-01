@@ -158,28 +158,28 @@ $,!1),g.removeEventListener("mouseleave",ma,!1));s.innerHTML="";s.classList.remo
 <script>
 const S={
  2:{n:"Entrada",y:60,l:[[3, 107, -18], [1, 157, -20]]},
- 3:{n:"Pasillo 1",y:120,l:[[2, -49, -18], [4, -146, -20], [6, 138, -20]]},
- 6:{n:"Pasillo 2",y:20,l:[[3, -156, -19], [8, 23, -20], [7, 104, -20]]},
- 8:{n:"Salón 1",y:25,l:[[6, -158, -17], [9, 35, -19]]},
- 9:{n:"Salón 2",y:-80,l:[[8, -166, -19], [13, 28, -20], [10, 69, -20], [12, -30, -19]]},
- 12:{n:"Salón 3",y:0,l:[[9, -46, -20]]},
- 4:{n:"Cocina 1",y:-55,l:[[3, 81, -20], [5, -130, -20]]},
- 5:{n:"Cocina 2",y:-90,l:[[4, -150, -20]]},
+ 3:{n:"Pasillo",y:120,l:[[2, -49, -18], [4, -146, -20], [6, 138, -20], [7, 167, -20]]},
+ 6:{n:"Pasillo",y:20,l:[[3, -156, -19], [8, 23, -20], [7, 104, -20], [4, 170, -20]]},
+ 8:{n:"Salón",y:25,l:[[6, -158, -17], [9, 35, -19], [13, 54, -20], [10, 80, -20]]},
+ 9:{n:"Salón",y:-80,l:[[8, -166, -19], [13, 28, -20], [10, 69, -20], [12, -30, -19]]},
+ 12:{n:"Salón",y:0,l:[[8, -27, -18], [9, -58, -20], [10, -82, -20], [13, -110, -20]]},
+ 4:{n:"Cocina",y:-55,l:[[3, 81, -20], [5, -130, -20]]},
+ 5:{n:"Cocina",y:-90,l:[[4, -150, -20]]},
  7:{n:"Baño",y:-60,l:[[6, -152, -20]]},
  1:{n:"Habitación 1",y:-50,l:[[2, -153, -19]]},
  10:{n:"Habitación 2",y:30,l:[[9, -97, -20], [11, 40, -20]]},
- 11:{n:"Habitación 2 · fondo",y:-40,l:[[10, -103, -20]]},
+ 11:{n:"Habitación 2",y:-40,l:[[10, -103, -20]]},
  13:{n:"Habitación 3",y:70,l:[[9, -9, -20]]},
 };
-const ORDEN=[2, 3, 6, 8, 9, 12, 4, 5, 7, 1, 10, 11, 13];
+const ORDEN=[2, 3, 8, 4, 7, 1, 10, 13];
 const PRIMERA=ORDEN[0];
 const norm=a=>((a+540)%360)-180;
-const cara=n=>['f','r','b','l','u','d'].map(k=>'caras/'+String(n).padStart(2,'0')+k+'.jpg?v=3');
+const cara=n=>['f','r','b','l','u','d'].map(k=>'caras/'+String(n).padStart(2,'0')+k+'.jpg?v=4');
 const scenes={};
 for(const id of Object.keys(S)){
   scenes[id]={title:S[id].n,type:'cubemap',cubeMap:cara(id),pitch:-4,yaw:S[id].y,
    hotSpots:S[id].l.map(([to,yaw,pt])=>({type:'custom',pitch:(pt===undefined?-9:pt),yaw:yaw,
-     createTooltipFunc:(d)=>{d.classList.add('mk');d.innerHTML='<div class="hs"><div class="ci"></div><div class="et"></div></div>';d.querySelector('.et').textContent=S[to].n;},
+     createTooltipFunc:(d)=>{d.classList.add('mk');d.innerHTML='<div class="hs"><div class="ci"></div><div class="et"></div></div>';if(S[to].n===S[id].n){d.querySelector('.et').remove();}else{d.querySelector('.et').textContent=S[to].n;}},
      clickHandlerFunc:()=>ir(to,yaw)}))};
 }
 let v,mov=false,actual=PRIMERA;
@@ -197,8 +197,8 @@ v=pannellum.viewer('v',{default:{firstScene:String(PRIMERA),sceneFadeDuration:80
 const tira=document.getElementById('tira'),sala=document.getElementById('sala');
 for(const id of ORDEN){const b=document.createElement('button');b.className='card';b.dataset.id=id;
   b.innerHTML='<img class="im" src="data:image/jpeg;base64,'+THUMBS[String(id).padStart(2,'0')]+'" alt=""><span class="nm"></span>';b.querySelector('.nm').textContent=S[id].n;
-  b.onclick=()=>{if(!mov&&id!==actual){mov=true;v.loadScene(String(id),-4,S[id].y,95);setTimeout(()=>{mov=false},1000);}};tira.appendChild(b);}
-function marca(id){actual=+id;sala.textContent=S[id].n;tira.querySelectorAll('.card').forEach(c=>{const on=+c.dataset.id===actual;c.classList.toggle('act',on);if(on)c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});});precargar(+id);}
+  b.onclick=()=>{if(!mov&&S[id].n!==S[actual].n){mov=true;v.loadScene(String(id),-4,S[id].y,95);setTimeout(()=>{mov=false},1000);}};tira.appendChild(b);}
+function marca(id){actual=+id;sala.textContent=S[id].n;tira.querySelectorAll('.card').forEach(c=>{const on=S[+c.dataset.id].n===S[actual].n;c.classList.toggle('act',on);if(on)c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});});precargar(+id);}
 v.on('scenechange',marca);marca(PRIMERA);
 let giro=false;document.getElementById('bg').onclick=e=>{giro=!giro;e.currentTarget.classList.toggle('on',giro);giro?v.startAutoRotate(-6):v.stopAutoRotate();};
 document.getElementById('bf').onclick=()=>v.toggleFullscreen();
